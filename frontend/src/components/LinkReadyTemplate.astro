@@ -57,6 +57,10 @@ const t = ui[lang];
             </div>
         </div>
 
+        {isSelfHosted() && (
+            <button class="btn btn-secondary btn-lg pal-sms-button" type="button" data-pal-sms>Send by text</button>
+        )}
+
         <nav class="link-secondary-actions" aria-label={t.linkActions}>
             <button class="btn btn-secondary btn-sm" type="button" data-reset>
                 <span><span data-reset-label>{t.sendAnother}</span><kbd class="btn-kbd" data-reset-hint aria-hidden="true" hidden>↵</kbd></span>

@@ -33,6 +33,18 @@ Secrets are created on the tailnet, at an address only the lab can reach. Links 
 
 The cap on the original file is 25 MiB minus upstream's 64 KiB overhead reserve. The backend (`maxFileSize` in `backend/handlers.go`) and the frontend (`Constants.maxFileSizeBytes` in `frontend/src/lib/util.js`) must be identical. A test reads both and fails if they differ.
 
+### The PAL theme (self-hosted build only)
+
+The self-hosted build is themed as **PAL**, an MGS1 codec look: `frontend/src/styles/pal.css` (palette, scanlines), `frontend/src/islands/pal.ts` (behaviour) and `frontend/src/lib/theme.mjs` (names, paths; tested in `test-gennet.mjs`). The full 1time.io edition is unchanged.
+
+- **Pictures and sounds are not in this repo.** They are served from `/theme/`, a folder GenNet's server mounts into the web container. This repo only names them: `pal_card_normal.png`, `pal_card_cold.png`, `pal_card_hot.png`, `pal-text.png`, `pal-file.png` (1200×630 previews, no text), `itemopen.wav`, `itemequip.wav`.
+- **Without `/theme/` the stock look stays.** `pal.ts` adds `html.pal-assets` only once a card has loaded, and every rule that draws a card waits for that class.
+- **Cards:** text links show the normal card, file links the cold one, and an opened secret or file the hot one.
+- **Previews:** every page names its title (`PAL: a one-time secret` / `file`), a description that never says what is inside, and an absolute preview image on `LINK_ORIGIN`: `pal-text.png` for text pages, `pal-file.png` for file pages. `frontend/scripts/check-pal.mjs` checks the built pages.
+- **Sound:** only on a tap: `itemopen` on reveal or download, `itemequip` on copy. A header toggle mutes it, remembered in `localStorage` (`pal.muted`).
+- **Send by text:** on touch screens the link-ready card has a button that opens Messages with the link in the body (`sms:&body=` on Apple, `sms:?body=` elsewhere).
+- **CSP:** the layout's PAL script is kept external (`assetsInlineLimit` in `astro.config.mjs`), because `script-src 'self'` blocks inline scripts.
+
 ### Images
 
 `.github/workflows/docker-publish.yml` publishes `ghcr.io/occams-toaster/1time-backend` and `ghcr.io/occams-toaster/1time-web`. It runs only on a fork tag (`v<upstream>-gennet.<n>`, e.g. `v1.5.1-gennet.1`), and only after the backend and frontend tests pass. It never pushes `latest`: GenNet pins every image to a tag.

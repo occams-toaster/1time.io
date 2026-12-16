@@ -95,3 +95,40 @@ test('the file page states the cap from Constants, never a fixed size', () => {
     const page = readFileSync(path.join(FRONTEND, 'src', 'pages', 'secure-file-sharing', 'index.astro'), 'utf8');
     assert.doesNotMatch(page, /\b\d+\s?MB\b/);
 });
+
+// T76: the PAL theme (GENNET.md).
+import {PAL_NAME, cardFor, previewUrl, smsHref, soundFor} from '../src/lib/theme.mjs';
+
+test('PAL: each kind of link has its own card, and a reveal heats it', () => {
+    assert.equal(cardFor('text'), '/theme/pal_card_normal.png');
+    assert.equal(cardFor('file'), '/theme/pal_card_cold.png');
+    assert.equal(cardFor('revealed'), '/theme/pal_card_hot.png');
+    assert.throws(() => cardFor('request'));
+});
+
+test('PAL: previews are absolute, on the public address, one per kind', () => {
+    assert.equal(PAL_NAME, 'PAL');
+    assert.equal(previewUrl('https://secret.cblanset.com', 'text'), 'https://secret.cblanset.com/theme/pal-text.png');
+    assert.equal(previewUrl('https://secret.cblanset.com', 'file'), 'https://secret.cblanset.com/theme/pal-file.png');
+    assert.throws(() => previewUrl('https://secret.cblanset.com', 'revealed'));
+});
+
+test('PAL: Send by text fills the link into Messages on iPhone and Android', () => {
+    const link = 'https://secret.cblanset.com/v/#Ab-_Cd';
+    const body = encodeURIComponent(link);
+    assert.equal(smsHref(link, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), `sms:&body=${body}`);
+    assert.equal(smsHref(link, 'Mozilla/5.0 (Linux; Android 15; Pixel 9)'), `sms:?body=${body}`);
+    assert.ok(body.includes('%23'), 'the # key part is encoded, so it stays in the body');
+});
+
+test('PAL: sounds only for a reveal and a copy', () => {
+    assert.equal(soundFor('reveal'), '/theme/itemopen.wav');
+    assert.equal(soundFor('copy'), '/theme/itemequip.wav');
+    assert.equal(soundFor('load'), undefined);
+});
+
+test('PAL: the preview text never names what is inside', async () => {
+    const {palDescription} = await import('../src/lib/theme.mjs');
+    assert.equal(palDescription('text'), 'A one-time secret. It opens once, then it is gone.');
+    assert.equal(palDescription('file'), 'A one-time file. It downloads once, then it is gone.');
+});

@@ -14,6 +14,7 @@ import articleCss from '../styles/article.css?raw';
 import blogIndexCss from '../styles/blog-index.css?raw';
 import mySecretsCss from '../styles/mySecrets.css?raw';
 import developersCss from '../styles/developers.css?raw';
+import palCss from '../styles/pal.css?raw';
 
 const cssByName = {
     globals: globalsCss,
@@ -29,6 +30,7 @@ const cssByName = {
     'blog-index': blogIndexCss,
     'my-secrets': mySecretsCss,
     developers: developersCss,
+    pal: palCss,
 } as const;
 
 const minified = new Map<string, string>();

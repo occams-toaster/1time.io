@@ -1,0 +1,137 @@
+/* ============================================
+   GenNet fork (GENNET.md): the PAL theme, an MGS1 codec palette.
+   Self-hosted build only. Card pictures come from /theme/ on GenNet's
+   server; the rules that use them wait for html.pal-assets, which
+   pal.ts sets once a card has loaded, so a missing /theme/ keeps the
+   stock icons.
+   ============================================ */
+
+:root {
+  --bg: #050b07;
+  --surface: #0b1710;
+  --text: #b6f5c4;
+  --text-secondary: #7fd394;
+  --text-muted: #5a9a6a;
+  --accent: #46e07a;
+  --accent-hover: #7df0a0;
+  --accent-light: #0f2417;
+  --border: #1d3a26;
+  --success: #2fb85f;
+  --success-hover: #46e07a;
+  --border-focus: var(--accent);
+  --focus-ring: #1d5a33;
+  --danger: #ff5a4f;
+  --warning: #f0b43c;
+  --shadow-sm: none;
+  --shadow: 0 0 0 1px var(--border);
+  --font-display: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --font-body: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Faint CRT scanlines over everything; never in the way of a tap. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px);
+  z-index: 50;
+}
+
+.btn-success,
+.btn-primary {
+  color: #03120a;
+}
+
+.pal-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  text-shadow: 0 0 6px rgba(70, 224, 122, 0.55);
+}
+
+.pal-mute {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+.pal-mute[aria-pressed='true'] {
+  text-decoration: line-through;
+}
+
+/* Send by text: phones and tablets only, where Messages is. */
+.pal-sms-button {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .pal-sms-button {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
+
+/* PAL cards, 48x30 sprites drawn at 4x with hard pixels. */
+html.pal-assets [data-state='pre-read'] .confirm-gate-icon,
+html.pal-assets [data-state='downloaded'] .confirm-gate-icon,
+html.pal-assets .link-ready-icon,
+html.pal-assets [data-state='decrypted'] .message-panel::before {
+  width: 192px;
+  height: 120px;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+  border: 0;
+  box-shadow: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html.pal-assets [data-state='pre-read'] .confirm-gate-icon svg,
+html.pal-assets [data-state='downloaded'] .confirm-gate-icon svg,
+html.pal-assets .link-ready-icon svg {
+  display: none;
+}
+
+html.pal-assets[data-pal='text'] [data-state='pre-read'] .confirm-gate-icon,
+html.pal-assets[data-pal='text'] .link-ready-icon {
+  background-image: url('/theme/pal_card_normal.png');
+}
+
+html.pal-assets[data-pal='file'] [data-state='pre-read'] .confirm-gate-icon,
+html.pal-assets[data-pal='file'] .link-ready-icon {
+  background-image: url('/theme/pal_card_cold.png');
+}
+
+/* Opened: the card heats up. */
+html.pal-assets [data-state='downloaded'] .confirm-gate-icon,
+html.pal-assets [data-state='decrypted'] .message-panel::before {
+  background-image: url('/theme/pal_card_hot.png');
+}
+
+html.pal-assets [data-state='decrypted'] .message-panel::before {
+  content: '';
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+html.pal-assets .link-ready-icon {
+  width: 96px;
+  height: 60px;
+  flex: none;
+  margin: 0;
+}

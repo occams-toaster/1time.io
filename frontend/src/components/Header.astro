@@ -7,13 +7,19 @@ const selfHosted = isSelfHosted();
 ---
 <header class="app-header">
     <a href={lang === 'en' ? '/' : `/${lang}/`} class="app-logo">
-        <svg width="28" height="28" viewBox="0 0 64 64" style="color:var(--accent)">
-            <rect width="64" height="64" rx="14" fill="currentColor"/>
-            <rect x="16" y="28" width="32" height="24" rx="4" fill="#fff"/>
-            <path d="M24 28V22a8 8 0 1 1 16 0v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="32" cy="40" r="4" fill="currentColor"/>
-        </svg>
-        <span class="app-logo-text">1time<span>io</span></span>
+        {selfHosted ? (
+            <span class="app-logo-text pal-logo">PAL</span>
+        ) : (
+            <Fragment>
+                <svg width="28" height="28" viewBox="0 0 64 64" style="color:var(--accent)">
+                    <rect width="64" height="64" rx="14" fill="currentColor"/>
+                    <rect x="16" y="28" width="32" height="24" rx="4" fill="#fff"/>
+                    <path d="M24 28V22a8 8 0 1 1 16 0v6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="32" cy="40" r="4" fill="currentColor"/>
+                </svg>
+                <span class="app-logo-text">1time<span>io</span></span>
+            </Fragment>
+        )}
     </a>
     {lang !== 'en' && alternates ? (
     <nav class="app-nav">
@@ -33,6 +39,7 @@ const selfHosted = isSelfHosted();
     </nav>
     ) : (
     <nav class="app-nav">
+        {selfHosted && <button class="pal-mute" type="button" data-pal-mute aria-pressed="false">Sound on</button>}
         <a href="/password-generator/">Generator</a>
         <a href="/my-secrets/">My Secrets</a>
         {!selfHosted && <a href="/developers/">API</a>}

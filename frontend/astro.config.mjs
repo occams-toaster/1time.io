@@ -106,5 +106,12 @@ export default defineConfig({
     compressHTML: true,
     vite: {
         plugins: [devApiProxy()],
+        build: {
+            // GenNet fork: Astro inlines small page scripts, which the CSP
+            // (script-src 'self') blocks. Keep the layout's PAL script external.
+            assetsInlineLimit(filePath) {
+                return filePath.includes('BaseLayout.astro_astro_type_script') ? false : undefined;
+            },
+        },
     },
 });
