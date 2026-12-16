@@ -4,6 +4,7 @@ import {nameForId} from '../lib/secretName.js';
 import {addRequestEntry, answerLinkFor, canStoreRequests, loadRequestEntries, type RequestEntry} from '../lib/requestStore.js';
 import {watchRequests} from '../lib/requestWatch.js';
 import {loadStyles, showLinkReady} from './show-link-ready.ts';
+import {linkOrigin} from '../lib/linkOrigin.mjs';
 
 const beacon = (event: string) => {
     if (import.meta.env.PUBLIC_SELF_HOSTED !== 'true') fetch(`/pv?e=${event}`, {keepalive: true, credentials: 'omit'}).catch(() => {});
@@ -136,7 +137,7 @@ if (formEl && template) {
 
     const showCard = async (entry: RequestEntry, autoCopy = true) => {
         currentId = entry.id;
-        await showLinkReady(formEl, buildRequestLink(window.location.origin, entry.requestKey), () => {
+        await showLinkReady(formEl, buildRequestLink(linkOrigin(), entry.requestKey), () => {
             currentId = undefined;
             pendingOpen = undefined;
             card = undefined;

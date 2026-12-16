@@ -1,4 +1,5 @@
 import {defineConfig} from 'astro/config';
+import {resolveLinkOrigin} from './src/lib/linkOrigin.mjs';
 
 const PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080';
 
@@ -6,6 +7,12 @@ const PROXY_TARGET = process.env.API_PROXY_TARGET || 'http://127.0.0.1:8080';
 if (process.env.SELF_HOSTED !== undefined) {
     process.env.PUBLIC_SELF_HOSTED = process.env.SELF_HOSTED;
 }
+// GenNet fork (GENNET.md): the address links are built on.
+if (process.env.LINK_ORIGIN !== undefined) {
+    process.env.PUBLIC_LINK_ORIGIN = process.env.LINK_ORIGIN;
+}
+// Throws on a bad address, so the build fails instead of shipping broken links.
+resolveLinkOrigin(process.env.PUBLIC_LINK_ORIGIN, 'http://localhost');
 
 // Headers managed by the runtime — must NOT be forwarded as-is, or the upstream
 // gets a wrong Content-Length / Host / mismatched Connection state.

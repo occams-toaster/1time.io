@@ -6,7 +6,7 @@ export var Constants = {
     ...ProtocolConstants,
     isDebug: import.meta.env.DEV,
     apiBaseUrl: import.meta.env.PUBLIC_API_URL || '/api/',
-    maxFileSizeBytes: 250 * 1024 * 1024 - 64 * 1024,
+    maxFileSizeBytes: 25 * 1024 * 1024 - 64 * 1024, // GenNet fork: 25 MB, equal to backend maxFileSize
     // Web form preselect only; the API/CLI default stays ProtocolConstants.defaultDuration.
     defaultDurationSeconds: 5 * SECONDS_PER_DAY,
 };

@@ -4,6 +4,7 @@ import {encryptFile} from '../lib/fileProtocol.js';
 import {formatBytes} from '../lib/fileApi.js';
 import {saveFile} from '../lib/fileUpload.js';
 import {showLinkReady} from './show-link-ready.js';
+import {linkOrigin} from '../lib/linkOrigin.mjs';
 
 const form = document.querySelector<HTMLFormElement>('#secure-file-form');
 if (form) {
@@ -263,7 +264,7 @@ if (form) {
                         recordSecret({id, kind: 'file', durationSeconds, views: selectedViews, burnToken}))
                     .catch(() => {});
                 if (files.length > 1) multiFile!.reportMultiFileSent();
-                const link = `${window.location.origin}/f/#${token}`;
+                const link = `${linkOrigin()}/f/#${token}`;
                 isEncrypting = false;
                 isUploading = false;
                 uploadProgress = 0;

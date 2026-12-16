@@ -13,6 +13,11 @@ ARG SELF_HOSTED=true
 
 ENV SELF_HOSTED=${SELF_HOSTED}
 
+# GenNet fork (GENNET.md): the address every link is built on. An empty value
+# builds links on the address the page was opened on, as upstream does.
+ARG LINK_ORIGIN=https://secret.cblanset.com
+ENV LINK_ORIGIN=${LINK_ORIGIN}
+
 RUN npm install -g npm@${NPM_VERSION}
 
 COPY frontend/package.json frontend/package-lock.json ./

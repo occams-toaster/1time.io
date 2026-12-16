@@ -1,3 +1,5 @@
+import {linkOrigin} from './linkOrigin.mjs';
+
 export interface RequestEntry {
     id: string;
     requestKey: string;
@@ -88,9 +90,9 @@ export function decideRequestStatus(
 }
 
 export function requestLinkFor({requestKey}: RequestEntry): string {
-    return `${window.location.origin}/r/#${requestKey}`;
+    return `${linkOrigin()}/r/#${requestKey}`;
 }
 
 export function answerLinkFor({requestKey, requesterKey, id}: RequestEntry): string {
-    return `${window.location.origin}/v/#r.${requestKey}${requesterKey}${id}`;
+    return `${linkOrigin()}/v/#r.${requestKey}${requesterKey}${id}`;
 }

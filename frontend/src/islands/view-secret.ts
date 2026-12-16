@@ -13,6 +13,7 @@ import {
     isShortLinkInWindow,
     shortHkdfSalt,
 } from '../lib/protocol.mjs';
+import {linkOrigin} from '../lib/linkOrigin.mjs';
 
 // A read may only be retried when our backend explicitly reports contention
 // (503 + {"status":"retry"}). Anything else — including a bare proxy 503 — may
@@ -90,7 +91,7 @@ if (form) {
         qrLabel.textContent = 'Loading QR...';
         try {
             const {createQrSvg} = await import('../lib/qr.js');
-            qrSlot.innerHTML = await createQrSvg(`${window.location.origin}/v/#${linkKey}`);
+            qrSlot.innerHTML = await createQrSvg(`${linkOrigin()}/v/#${linkKey}`);
             qrPanel.toggleAttribute('hidden', false);
             qrLabel.textContent = 'Hide QR code';
         } catch {

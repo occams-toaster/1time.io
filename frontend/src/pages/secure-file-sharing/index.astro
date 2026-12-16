@@ -7,9 +7,9 @@ import {Constants} from '../../lib/util.js';
 import {pageAlternates} from '../../lib/i18n.js';
 
 const title = `One-Time File Share: Encrypted Temporary Download Link`;
-const description = 'Send a file up to 250 MB as an encrypted link that downloads once, then deletes itself. Encrypted in your browser, so we never see it. Free, no signup.';
-const selfHosted = isSelfHosted();
 const maxMb = Math.round(Constants.maxFileSizeBytes / (1024 * 1024));
+const description = `Send a file up to ${maxMb} MB as an encrypted link that downloads once, then deletes itself. Encrypted in your browser, so we never see it. Free, no signup.`;
+const selfHosted = isSelfHosted();
 
 const faqItems = [
     {

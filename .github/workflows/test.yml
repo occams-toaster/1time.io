@@ -1,0 +1,78 @@
+name: Test
+
+# GenNet fork (GENNET.md): backend and frontend tests on every push, and before
+# every image publish (docker-publish.yml calls this).
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt, vet and test
+        shell: bash
+        env:
+          REDISHOST: 127.0.0.1:6379
+        run: |
+          set -euo pipefail
+          unformatted="$(gofmt -l backend)"
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed for:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+          go vet ./backend/...
+          go test -race ./backend/...
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      # Full history and tags: test-gennet.mjs diffs against the upstream tag.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      # Same versions as Dockerfile.web.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.1.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm install -g npm@11.12.1
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          SELF_HOSTED: 'true'

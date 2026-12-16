@@ -1,5 +1,6 @@
 import {createShortToken, encryptShortSecretMessage, shortSaveSchemeVersion} from './protocol.mjs';
 import {Constants, createBurnToken, postJson} from './util.js';
+import {linkOrigin} from './linkOrigin.mjs';
 
 export async function createSecretLink(secretMessage, options = {}) {
     // views: 1 (default, burn after reading) or N > 1 (up to the backend's maxViews).
@@ -33,6 +34,6 @@ export async function createSecretLink(secretMessage, options = {}) {
 
     return {
         newId: id,
-        link: `${window.location.origin}/v/#${token}`,
+        link: `${linkOrigin()}/v/#${token}`,
     };
 }

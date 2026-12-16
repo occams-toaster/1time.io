@@ -111,17 +111,20 @@ func resolveClientIDSave(id string, version int) (schemeVersion, clientDay int, 
 }
 
 const (
-	// Cloudflare's Free plan drops request bodies over 100 MiB at the edge, so a
-	// single-request (multipart) upload is pinned to that. Keep nginx's
-	// client_max_body_size equal to this (100m).
-	maxFileUploadBodyBytes = 100 * 1024 * 1024
+	// Cloudflare's Free plan drops request bodies over 100 MiB at the edge, so
+	// upstream pins a single-request (multipart) upload to that. GenNet fork
+	// (GENNET.md): pinned to the 25 MB file cap instead, so this path can't
+	// carry more than the chunked one. nginx's client_max_body_size (100m)
+	// stays the outer limit.
+	maxFileUploadBodyBytes = maxFileSize + fileUploadOverheadBytes
 	// fileUploadOverheadBytes reserves room for the AES-GCM IV and tag, multipart
 	// boundaries and the form fields; the real overhead is under 1 KiB.
 	fileUploadOverheadBytes = 64 * 1024
 	// maxFileSize is the limit on the ORIGINAL plaintext file, matched by
 	// Constants.maxFileSizeBytes on the frontend. The server only sees ciphertext.
 	// Chunked uploads are not bound by the single-request cap above.
-	maxFileSize        = 250*1024*1024 - fileUploadOverheadBytes
+	// GenNet fork (GENNET.md): 25 MB, enforced by maxFileChunks (7 chunks).
+	maxFileSize        = 25*1024*1024 - fileUploadOverheadBytes
 	maxMultipartMemory = 4 * 1024 * 1024
 	// Slice i lands at i*fileChunkBytes; must equal CHUNK_BYTES (fileUpload.js) and fileChunkBytes (cli/lib.mjs).
 	fileChunkBytes = 4 * 1024 * 1024
