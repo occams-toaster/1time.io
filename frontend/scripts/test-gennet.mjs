@@ -183,12 +183,12 @@ test('PAL: every /theme/ address in pal.css is a file theme.mjs names', async ()
     const {THEME_FILES} = await import('../src/lib/theme.mjs');
     const {css} = palRules();
     const used = [...css.matchAll(/\/theme\/([\w.-]+)/g)].map((m) => m[1]);
-    for (const tex of ['pal-map.png', 'pal-strip.png', 'pal-radar.png']) {
+    for (const tex of ['pal-map.png', 'pal-strip.png', 'pal-icon.png', 'pal-no-use.png']) {
         assert.ok(used.includes(tex), `pal.css uses ${tex}`);
     }
     for (const name of used) assert.ok(THEME_FILES.includes(name), `${name} is named in theme.mjs`);
     assert.deepEqual([...THEME_FILES].sort(), [
-        'itemequip.wav', 'itemopen.wav', 'pal-file.png', 'pal-map.png', 'pal-radar.png', 'pal-strip.png',
+        'itemequip.wav', 'itemopen.wav', 'pal-file.png', 'pal-icon.png', 'pal-map.png', 'pal-no-use.png', 'pal-strip.png',
         'pal-text.png', 'pal_card_cold.png', 'pal_card_hot.png', 'pal_card_normal.png',
     ]);
 });
@@ -197,4 +197,13 @@ test('PAL: the look fetches no font and moves nothing', () => {
     const {css} = palRules();
     assert.doesNotMatch(css, /@font-face|@import|url\(\s*['"]?https?:/);
     assert.doesNotMatch(css, /@keyframes|animation\s*:|transition\s*:/);
+});
+
+test('PAL: a gone secret or file shows the red card under the NO USE badge', () => {
+    const {rules} = palRules();
+    const gone = rules.filter((r) => r.selectors.some((sel) => sel.includes("[data-state='no-message']")) && /background/.test(r.body));
+    assert.ok(gone.length > 0, 'a rule styles the gone state');
+    const body = gone.map((r) => r.body).join('');
+    assert.match(body, /url\('\/theme\/pal-no-use\.png'\)[^;]*url\('\/theme\/pal_card_hot\.png'\)/, 'badge layered over the red card');
+    assert.ok(gone.every((r) => r.selectors.every((sel) => sel.startsWith('html.pal-assets'))), 'waits for the cards to load');
 });

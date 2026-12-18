@@ -37,14 +37,36 @@
     color-scheme: dark;
 }
 
-/* The tube: the map, very faint, behind a dark green glow. A missing map leaves the glow. */
+/* The tube: a dark green glow, the map very faint over it, filling the screen.
+   Landscape screens turn the map on its side (4:3), so it is zoomed in less and its
+   labels read left to right. A missing map leaves the glow. */
 html {
-    background:
-        radial-gradient(ellipse at 50% 35%, rgba(4, 23, 12, 0.9) 0%, rgba(1, 6, 4, 0.96) 75%),
-        url('/theme/pal-map.png') center / cover no-repeat,
-        var(--bg);
-    image-rendering: pixelated;
+    background: radial-gradient(ellipse at 50% 35%, #04170c 0%, var(--bg) 75%) fixed, var(--bg);
     min-height: 100%;
+}
+
+html::before {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 100vh;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+    pointer-events: none;
+    background: url('/theme/pal-map.png') center / cover no-repeat;
+    image-rendering: pixelated;
+    opacity: 0.1;
+    filter: saturate(0.6) hue-rotate(-25deg);
+}
+
+@media (orientation: landscape) {
+    html::before {
+        width: 100vh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
 }
 
 body {
@@ -89,7 +111,7 @@ textarea {
     color: var(--text);
 }
 
-/* The header: the console strip behind dark glass, the radar beside the name. */
+/* The header: the console strip behind dark glass, the card icon beside the name. */
 .app-header {
     border-bottom: 2px solid var(--accent);
     background:
@@ -113,11 +135,10 @@ textarea {
 
 .pal-logo::before {
     content: '';
-    width: 30px;
-    height: 30px;
+    width: 44px;
+    height: 28px;
     flex: none;
-    border: 1px solid var(--text-muted);
-    background: url('/theme/pal-radar.png') center / 64px auto no-repeat;
+    background: url('/theme/pal-icon.png') center / 44px 28px no-repeat;
     image-rendering: pixelated;
 }
 
@@ -156,6 +177,7 @@ html .link-display-label {
 }
 
 html .confirm-gate-title {
+    display: block;
     margin-inline: auto;
 }
 
@@ -329,4 +351,22 @@ html.pal-assets .link-ready-icon {
   height: 60px;
   flex: none;
   margin: 0;
+}
+
+/* Gone: the red card, NO USE stamped over it, both at 4x. Wider than a card: the badge is. */
+html.pal-assets [data-state='no-message'] .confirm-gate-icon {
+    width: 208px;
+    height: 120px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 0;
+    box-shadow: none;
+    background:
+        url('/theme/pal-no-use.png') center 78% / 204px 44px no-repeat,
+        url('/theme/pal_card_hot.png') center / 192px 120px no-repeat;
+    image-rendering: pixelated;
+}
+
+html.pal-assets [data-state='no-message'] .confirm-gate-icon svg {
+    display: none;
 }

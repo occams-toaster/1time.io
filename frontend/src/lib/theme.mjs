@@ -22,7 +22,8 @@ const SOUNDS = {
 const TEXTURES = {
     map: '/theme/pal-map.png',
     strip: '/theme/pal-strip.png',
-    radar: '/theme/pal-radar.png',
+    icon: '/theme/pal-icon.png',
+    noUse: '/theme/pal-no-use.png',
 };
 
 // Every file GenNet's server mounts at /theme/.
