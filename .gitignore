@@ -13,3 +13,6 @@ scripts/analytics/
 .DS_Store
 backend/backend
 __pycache__/
+
+# GenNet fork: PAL pictures and sounds never live here (GENNET.md); local preview copy only
+frontend/public/theme/

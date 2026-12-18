@@ -18,6 +18,30 @@ const SOUNDS = {
     copy: '/theme/itemequip.wav',
 };
 
+// T82 (GenNet): page textures after todo's mgs1 skin. Each one is optional.
+const TEXTURES = {
+    map: '/theme/pal-map.png',
+    strip: '/theme/pal-strip.png',
+    radar: '/theme/pal-radar.png',
+};
+
+// Every file GenNet's server mounts at /theme/.
+export const THEME_FILES = [CARDS, PREVIEWS, SOUNDS, TEXTURES]
+    .flatMap((group) => Object.values(group))
+    .map((url) => url.replace('/theme/', ''));
+
+// What someone typed or must type back: pal.css's guard rule keeps these exact
+// (no capitals, normal spacing, monospace). test-gennet.mjs holds the two together.
+export const EXACT_TEXT = [
+    'input',
+    'textarea',
+    '.message-panel-body',
+    '.link-display-input',
+    '.gen-output-text',
+    '.my-secrets-item-name',
+    '.file-list',
+];
+
 export function cardFor(kind) {
     if (!(kind in CARDS)) throw new Error(`no PAL card for ${kind}`);
     return CARDS[kind];

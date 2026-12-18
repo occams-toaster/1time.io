@@ -7,69 +7,264 @@
    ============================================ */
 
 :root {
-  --bg: #050b07;
-  --surface: #0b1710;
-  --text: #b6f5c4;
-  --text-secondary: #7fd394;
-  --text-muted: #5a9a6a;
-  --accent: #46e07a;
-  --accent-hover: #7df0a0;
-  --accent-light: #0f2417;
-  --border: #1d3a26;
-  --success: #2fb85f;
-  --success-hover: #46e07a;
-  --border-focus: var(--accent);
-  --focus-ring: #1d5a33;
-  --danger: #ff5a4f;
-  --warning: #f0b43c;
-  --shadow-sm: none;
-  --shadow: 0 0 0 1px var(--border);
-  --font-display: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-  --font-body: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-  color-scheme: dark;
+    --bg: #010604;
+    --surface: rgba(4, 22, 12, 0.78);
+    --text: #7dffa6;
+    --text-secondary: #5fd58a;
+    --text-muted: #3c9a62;
+    --accent: #7dffa6;
+    --accent-hover: #b6ffcb;
+    --accent-light: #06200f;
+    --border: #1d5c38;
+    --success: #7dffa6;
+    --success-hover: #b6ffcb;
+    --border-focus: var(--accent);
+    --focus-ring: #1d5a33;
+    --danger: #ff3b2f;
+    --warning: #ffae3a;
+    --shadow-sm: none;
+    --shadow: 0 0 0 1px var(--border);
+    --radius: 0;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    /* T82: after todo's mgs1 skin. Condensed fonts the device already has; nothing is fetched. */
+    --pal-condensed: 'Bahnschrift SemiCondensed', 'Bahnschrift', 'Avenir Next Condensed', 'Roboto Condensed',
+        'Arial Narrow', sans-serif-condensed, sans-serif;
+    --pal-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+    --pal-glow: 0 0 6px rgba(125, 255, 166, 0.45);
+    --font-display: var(--pal-condensed);
+    --font-body: var(--pal-condensed);
+    color-scheme: dark;
+}
+
+/* The tube: the map, very faint, behind a dark green glow. A missing map leaves the glow. */
+html {
+    background:
+        radial-gradient(ellipse at 50% 35%, rgba(4, 23, 12, 0.9) 0%, rgba(1, 6, 4, 0.96) 75%),
+        url('/theme/pal-map.png') center / cover no-repeat,
+        var(--bg);
+    image-rendering: pixelated;
+    min-height: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+    background: transparent;
+    color: var(--text);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    text-shadow: var(--pal-glow);
+    image-rendering: auto;
 }
 
-/* Faint CRT scanlines over everything; never in the way of a tap. */
+/* Scanlines and the tube's dark edges, over everything; never in the way of a tap. */
 body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px);
-  z-index: 50;
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.7));
+    z-index: 50;
 }
 
-.btn-success,
-.btn-primary {
-  color: #03120a;
+/* Exact text: what someone typed or must type back. One rule, the list is EXACT_TEXT in theme.mjs. */
+input,
+textarea,
+.message-panel-body,
+.link-display-input,
+.gen-output-text,
+.my-secrets-item-name,
+.file-list {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-variant: normal !important;
+    font-family: var(--pal-mono), monospace !important;
+    text-shadow: none !important;
+}
+
+input,
+textarea {
+    background: #000;
+    color: var(--text);
+}
+
+/* The header: the console strip behind dark glass, the radar beside the name. */
+.app-header {
+    border-bottom: 2px solid var(--accent);
+    background:
+        linear-gradient(rgba(1, 14, 7, 0.82), rgba(1, 14, 7, 0.82)),
+        url('/theme/pal-strip.png') left center / auto 220% repeat-x;
+    image-rendering: pixelated;
+    box-shadow: 0 2px 12px rgba(125, 255, 166, 0.25);
 }
 
 .pal-logo {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  color: var(--accent);
-  text-shadow: 0 0 6px rgba(70, 224, 122, 0.55);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--pal-condensed);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-shadow: 0 0 6px rgba(125, 255, 166, 0.55);
+}
+
+.pal-logo::before {
+    content: '';
+    width: 30px;
+    height: 30px;
+    flex: none;
+    border: 1px solid var(--text-muted);
+    background: url('/theme/pal-radar.png') center / 64px auto no-repeat;
+    image-rendering: pixelated;
+}
+
+.app-nav a,
+.pal-mute,
+.share-mode-link,
+.btn,
+.form-label,
+.share-option-field {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+h1,
+h2,
+.share-title,
+.confirm-gate-title,
+.link-display-label,
+.qr-panel-title,
+.view-cta-heading,
+.my-secrets-title {
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+}
+
+/* Titles as inverted labels, like the item menu. "html" outranks the page styles. */
+html .share-title,
+html .confirm-gate-title,
+html .link-display-label {
+    display: inline-block;
+    width: fit-content;
+    background: var(--accent);
+    color: var(--bg);
+    text-shadow: none;
+    padding: 1px 10px;
+}
+
+html .confirm-gate-title {
+    margin-inline: auto;
+}
+
+/* Panels: dark glass, bracketed corners. */
+.share-card,
+.confirm-gate,
+.message-panel,
+.link-display,
+.qr-panel,
+.view-cta-box,
+.my-secrets {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: inset 0 0 18px rgba(125, 255, 166, 0.08);
+    padding: 1rem;
+}
+
+.share-card::before,
+.confirm-gate::after,
+.message-panel::after,
+.link-display::before,
+.qr-panel::before,
+.view-cta-box::before,
+.my-secrets::before,
+.share-card::after,
+.link-display::after,
+.qr-panel::after,
+.view-cta-box::after,
+.my-secrets::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--accent);
+    pointer-events: none;
+}
+
+.share-card::before,
+.link-display::before,
+.qr-panel::before,
+.view-cta-box::before,
+.my-secrets::before {
+    top: -2px;
+    left: -2px;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.share-card::after,
+.confirm-gate::after,
+.message-panel::after,
+.link-display::after,
+.qr-panel::after,
+.view-cta-box::after,
+.my-secrets::after {
+    bottom: -2px;
+    right: -2px;
+    border-left: 0;
+    border-top: 0;
+}
+
+/* Page styles load after this file: "html" outranks them. */
+html .share-mode-link-active {
+    background: var(--accent);
+    color: var(--bg);
+    text-shadow: none;
+}
+
+html .btn-success,
+html .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #03120a;
+    text-shadow: none;
+    box-shadow: 0 0 10px rgba(125, 255, 166, 0.5);
+}
+
+.btn-success:hover,
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-secondary,
+.pal-mute {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--text-muted);
+    color: var(--text-muted);
 }
 
 .pal-mute {
-  font: inherit;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.2rem 0.5rem;
-  cursor: pointer;
+    font: inherit;
+    font-size: 0.8rem;
+    border-radius: 0;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
 }
 
 .pal-mute[aria-pressed='true'] {
-  text-decoration: line-through;
+    text-decoration: line-through;
+}
+
+.alert-warning,
+.link-warning {
+    color: var(--warning);
+    border-color: var(--warning);
+    background: rgba(40, 18, 0, 0.55);
+    text-shadow: 0 0 8px rgba(255, 174, 58, 0.5);
 }
 
 /* Send by text: phones and tablets only, where Messages is. */

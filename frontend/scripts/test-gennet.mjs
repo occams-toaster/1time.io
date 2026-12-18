@@ -132,3 +132,69 @@ test('PAL: the preview text never names what is inside', async () => {
     assert.equal(palDescription('text'), 'A one-time secret. It opens once, then it is gone.');
     assert.equal(palDescription('file'), 'A one-time file. It downloads once, then it is gone.');
 });
+
+// T82 (GenNet): the mgs1 look. Capitals only on decoration; what people type stays exact.
+function palRules() {
+    const css = readFileSync(path.join(FRONTEND, 'src', 'styles', 'pal.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [];
+    // Innermost blocks only, so rules inside @media are read on their own.
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        rules.push({
+            selectors: m[1].split(',').map((s) => s.trim()).filter(Boolean),
+            body: m[2],
+        });
+    }
+    return {css, rules};
+}
+
+test('PAL: one guard rule holds exactly the EXACT_TEXT list, with !important', async () => {
+    const {EXACT_TEXT} = await import('../src/lib/theme.mjs');
+    assert.ok(EXACT_TEXT.includes('input') && EXACT_TEXT.includes('textarea'));
+    assert.ok(EXACT_TEXT.includes('.message-panel-body') && EXACT_TEXT.includes('.link-display-input'));
+    const {rules} = palRules();
+    const guards = rules.filter((r) => /text-transform:\s*none\s*!important/.test(r.body));
+    assert.equal(guards.length, 1, 'exactly one guard rule');
+    const [guard] = guards;
+    assert.deepEqual([...guard.selectors].sort(), [...EXACT_TEXT].sort());
+    assert.match(guard.body, /letter-spacing:\s*normal\s*!important/);
+    assert.match(guard.body, /font-variant:\s*normal\s*!important/);
+    assert.match(guard.body, /font-family:[^;]*monospace[^;]*!important/);
+});
+
+test('PAL: no capitals rule reaches a page wrapper or exact text', async () => {
+    const {EXACT_TEXT} = await import('../src/lib/theme.mjs');
+    const wrappers = /^(html|body|:root|\*|main|\.app-layout|\.app-main)\b/;
+    const {rules} = palRules();
+    const caps = rules.filter((r) => /text-transform:\s*(uppercase|capitalize)/.test(r.body));
+    assert.ok(caps.length > 0, 'the look uses capitals somewhere');
+    for (const r of caps) {
+        for (const sel of r.selectors) {
+            assert.doesNotMatch(sel, wrappers, `capitals on a wrapper: ${sel}`);
+            for (const exact of EXACT_TEXT) {
+                const name = exact.replace(/^\./, '');
+                const hit = exact.startsWith('.') ? sel.includes(exact) : new RegExp(`(^|[\\s>+~])${name}\\b`).test(sel);
+                assert.ok(!hit, `capitals reach exact text: ${sel}`);
+            }
+        }
+    }
+});
+
+test('PAL: every /theme/ address in pal.css is a file theme.mjs names', async () => {
+    const {THEME_FILES} = await import('../src/lib/theme.mjs');
+    const {css} = palRules();
+    const used = [...css.matchAll(/\/theme\/([\w.-]+)/g)].map((m) => m[1]);
+    for (const tex of ['pal-map.png', 'pal-strip.png', 'pal-radar.png']) {
+        assert.ok(used.includes(tex), `pal.css uses ${tex}`);
+    }
+    for (const name of used) assert.ok(THEME_FILES.includes(name), `${name} is named in theme.mjs`);
+    assert.deepEqual([...THEME_FILES].sort(), [
+        'itemequip.wav', 'itemopen.wav', 'pal-file.png', 'pal-map.png', 'pal-radar.png', 'pal-strip.png',
+        'pal-text.png', 'pal_card_cold.png', 'pal_card_hot.png', 'pal_card_normal.png',
+    ]);
+});
+
+test('PAL: the look fetches no font and moves nothing', () => {
+    const {css} = palRules();
+    assert.doesNotMatch(css, /@font-face|@import|url\(\s*['"]?https?:/);
+    assert.doesNotMatch(css, /@keyframes|animation\s*:|transition\s*:/);
+});
